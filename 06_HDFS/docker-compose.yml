@@ -1,0 +1,54 @@
+
+services:
+  namenode:
+    image: bde2020/hadoop-namenode:2.0.0-hadoop3.2.1-java8
+    container_name: era5-namenode
+    restart: unless-stopped
+    ports:
+      - "9870:9870"
+      - "9000:9000"
+    environment:
+      CLUSTER_NAME: era5-cluster
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      HDFS_CONF_dfs_replication: "1"
+      HDFS_CONF_dfs_blocksize: "134217728"
+      HDFS_CONF_dfs_namenode_name_dir: file:///hadoop/dfs/name
+      HDFS_CONF_dfs_permissions_enabled: "false"
+      HDFS_CONF_dfs_namenode_safemode_threshold_pct: "1.0"
+      HDFS_CONF_dfs_namenode_safemode_extension: "0"
+      HDFS_HEAPSIZE: "768"
+    volumes:
+      - era5_namenode_data:/hadoop/dfs/name
+    networks:
+      - era5-hdfs
+    mem_limit: 1280m
+    mem_reservation: 768m
+
+  datanode:
+    image: bde2020/hadoop-datanode:2.0.0-hadoop3.2.1-java8
+    container_name: era5-datanode
+    restart: unless-stopped
+    depends_on:
+      - namenode
+    environment:
+      SERVICE_PRECONDITION: namenode:9870
+      CORE_CONF_fs_defaultFS: hdfs://namenode:9000
+      HDFS_CONF_dfs_replication: "1"
+      HDFS_CONF_dfs_datanode_data_dir: file:///hadoop/dfs/data
+      HDFS_HEAPSIZE: "768"
+    volumes:
+      - era5_datanode_data:/hadoop/dfs/data
+    ports:
+      - "9864:9864"
+    networks:
+      - era5-hdfs
+    mem_limit: 1280m
+    mem_reservation: 768m
+
+volumes:
+  era5_namenode_data:
+  era5_datanode_data:
+
+networks:
+  era5-hdfs:
+    driver: bridge
