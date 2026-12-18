@@ -2,3 +2,17 @@
 .streamlit/secrets.toml
 .venv/
 .streamlit/secrets.toml
+.git-corrupt-backup/
+**/__pycache__/
+*.py[cod]
+*.grib
+*.parquet
+01_RAW_GRIB/
+02_INSPECTION/
+03_TABULAR/
+04_CLEANED/
+04_PARQUET/
+07_BENCHMARK/simulated_data/
+08_QUERY_BENCHMARK/results/
+08_QUERY_BENCHMARK/rowgroup_experiment/
+05_DATABASE/**/logs/
